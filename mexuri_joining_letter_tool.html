@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mexuri — Joining Letter Tool</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Nunito:wght@400;500;600;700&family=Poppins:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --card: #ffffff;
+      --border: #e0e0db;
+      --text: #111111;
+      --muted: #888888;
+      --grid-line: rgba(0, 0, 0, 0.035);
+      --accent: #111111;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e0e0e;
+        --card: #1a1a1a;
+        --border: #2a2a2a;
+        --text: #f0f0f0;
+        --muted: #777777;
+        --grid-line: rgba(255, 255, 255, 0.04);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 52px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .badge {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.15);
+        color: #ccc;
+      }
+    }
+
+    .page-header h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.9rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .page-header h1 span {
+      background: linear-gradient(90deg, #111, #666);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .page-header h1 span {
+        background: linear-gradient(90deg, #fff, #aaa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 300;
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ── Main Grid ── */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    @media (max-width: 760px) {
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Cards ── */
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      transition: border-color 0.22s;
+    }
+
+    .tool-card:hover {
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .tool-card {
+        background: #1a1a1a;
+        border-color: #2a2a2a;
+      }
+
+      .tool-card:hover {
+        border-color: #444;
+      }
+    }
+
+    .card-label {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+    }
+
+    /* ── Fields ── */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+
+      .field input,
+      .field select {
+        background: #111;
+        border-color: #2a2a2a;
+        color: #f0f0f0;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: #aaa;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+      }
+    }
+
+    .salary-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--muted);
+      pointer-events: none;
+    }
+
+    .select-wrap select {
+      padding-right: 32px;
+      cursor: pointer;
+    }
+
+    .field-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 18px 0;
+    }
+
+    /* ── Send Button ── */
+    .send-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: #111;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+    }
+
+    .send-btn:hover {
+      background: #333;
+    }
+
+    .send-btn:active {
+      transform: scale(0.98);
+    }
+
+    .send-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .send-btn {
+        background: #fff;
+        color: #111;
+      }
+
+      .send-btn:hover {
+        background: #e0e0e0;
+      }
+    }
+
+    /* ── Preview Card ── */
+    .preview-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .preview-logo-mark {
+      width: 26px;
+      height: 26px;
+      background: #111;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .preview-logo-mark svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .preview-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .preview-subj-pill {
+      margin-left: auto;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--muted);
+      padding: 3px 11px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .preview-logo-mark {
+        background: #fff;
+      }
+
+      .preview-logo-mark svg path {
+        stroke: #111;
+      }
+
+      .preview-subj-pill {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: #2a2a2a;
+      }
+
+      .preview-header {
+        background: #111;
+      }
+    }
+
+    .preview-meta {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .meta-key {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-width: 40px;
+    }
+
+    .meta-val {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .meta-val.placeholder {
+      color: #bbb;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .preview-body-wrap {
+      padding: 26px 28px 30px;
+    }
+
+    .preview-body {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.9;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .preview-body .ph {
+      color: #bbb;
+      font-style: italic;
+    }
+
+    .detail-block {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 0;
+      margin: 16px 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .detail-block {
+        background: #111;
+        border-color: #2a2a2a;
+      }
+    }
+
+    .detail-block .dk {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 5px 0;
+    }
+
+    .detail-block .dv {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      padding: 5px 0;
+    }
+
+    .dv.accent {
+      color: #1a5c00;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .dv.accent {
+        color: #7acc44;
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <div class="page-header">
+      <div class="badge">Mexuri · Internal Tool</div>
+      <h1>Joining <span>Letter Generator</span></h1>
+      <p>Fill in the details, get a ready-to-send letter. Opens directly in your mail client.</p>
+    </div>
+
+    <div class="tool-grid">
+
+      <!-- ── Form ── -->
+      <div class="tool-card">
+        <div class="card-label"><span class="dot"></span>Letter Details</div>
+
+        <div class="field">
+          <label>Full Name</label>
+          <input id="f-name" placeholder="e.g. Amara Okafor" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <input id="f-role" placeholder="e.g. Product Designer" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Salary</label>
+          <div class="salary-row">
+            <div class="select-wrap">
+              <select id="f-currency" onchange="render()">
+                <option value="₦">₦ NGN</option>
+                <option value="$">$ USD</option>
+                <option value="£">£ GBP</option>
+                <option value="€">€ EUR</option>
+                <option value="₹">₹ INR</option>
+                <option value="R">R ZAR</option>
+                <option value="GH₵">GH₵ GHS</option>
+                <option value="KSh">KSh KES</option>
+              </select>
+            </div>
+            <input id="f-salary" placeholder="e.g. 250,000 / month" oninput="formatSalary(this); render()">
+          </div>
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input id="f-date" type="date" oninput="render()">
+        </div>
+
+        <hr class="field-divider">
+
+        <div class="field">
+          <label>Sender Name</label>
+          <input id="f-sender" placeholder="e.g Jennifer Ojoyowi" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Sender Title</label>
+          <input id="f-stitle" placeholder="e.g. Executive Secretary, Mexuri" oninput="render()">
+        </div>
+
+        <hr class="field-divider">
+
+        <div class="field">
+          <label>Recipient Email</label>
+          <input id="f-email" type="email" placeholder="e.g. amara@email.com" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Subject Line</label>
+          <input id="f-subject" placeholder="e.g. Your Offer — Mexuri" oninput="render()"
+            value="Joining Letter — Mexuri">
+        </div>
+
+        <button class="send-btn" onclick="sendEmail()">
+          <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 7L13 1L7.5 13L6 8.5L1 7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+          </svg>
+          Open in Mail Client
+        </button>
+      </div>
+
+      <!-- ── Preview ── -->
+      <div class="preview-card">
+        <div class="preview-header">
+          <div class="preview-logo-mark">
+            <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1.5 6L6 1.5L10.5 6L6 10.5L1.5 6Z" stroke="white" stroke-width="1.2" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <span class="preview-brand">Mexuri</span>
+          <span class="preview-subj-pill">Preview</span>
+        </div>
+
+        <div class="preview-meta">
+          <div class="meta-row">
+            <span class="meta-key">To</span>
+            <span class="meta-val" id="prev-to"><span class="placeholder">—</span></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Sub</span>
+            <span class="meta-val" id="prev-subj">Joining Letter — Mexuri</span>
+          </div>
+        </div>
+
+        <div class="preview-body-wrap">
+          <div class="preview-body" id="prev-body"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function v(id) { return document.getElementById(id).value.trim(); }
+
+    function formatSalary(input) {
+      let raw = input.value.replace(/[^0-9]/g, '');
+      if (!raw) { input.value = ''; return; }
+      input.value = parseInt(raw, 10).toLocaleString('en-US');
+    }
+
+    function ph(text, fallback) {
+      return text
+        ? '<span style="font-family:\'Nunito\',sans-serif;font-weight:700;">' + text + '</span>'
+        : '<span class="ph">[' + fallback + ']</span>';
+    }
+
+    function fmtDate(d) {
+      if (!d) return null;
+      const p = d.split('-');
+      const m = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return p[2] + ' ' + m[parseInt(p[1]) - 1] + ' ' + p[0];
+    }
+
+    function getSalary() {
+      const sym = v('f-currency') || '₦';
+      const amt = v('f-salary');
+      return amt ? sym + amt + ' / month' : null;
+    }
+
+    function render() {
+      const name = v('f-name');
+      const role = v('f-role');
+      const salary = getSalary();
+      const date = v('f-date');
+      const sender = v('f-sender');
+      const title = v('f-stitle');
+      const email = v('f-email');
+      const subj = v('f-subject') || 'Joining Letter — Mexuri';
+      const dateStr = fmtDate(date);
+
+      // Meta row updates
+      const toEl = document.getElementById('prev-to');
+      toEl.innerHTML = email
+        ? '<span style="font-family:\'Nunito\',sans-serif;font-weight:700;color:var(--text)">' + email + '</span>'
+        : '<span class="placeholder" style="color:#bbb;font-style:italic">—</span>';
+
+      document.getElementById('prev-subj').textContent = subj;
+
+      const detailBlock =
+        '<div class="detail-block">' +
+        '<span class="dk">Role</span><span class="dv">' + (role || '<span class="ph">[Role]</span>') + '</span>' +
+        '<span class="dk">Salary</span><span class="dv accent">' + (salary || '<span class="ph">[Salary]</span>') + '</span>' +
+        '<span class="dk">Start</span><span class="dv">' + (dateStr || '<span class="ph">[Start Date]</span>') + '</span>' +
+        '</div>';
+
+      const body =
+        'Dear ' + ph(name, 'Full Name') + ',\n\n' +
+        'We are pleased to offer you a position at <strong>Mexuri</strong> as ' + ph(role, 'Role') + '.\n\n' +
+        'After careful consideration, we are confident that your skills and experience make you an excellent fit for our team. This letter serves as a formal confirmation of your appointment.\n' +
+        detailBlock +
+        'Please confirm your acceptance by responding to this email. Should you have any questions, do not hesitate to reach out.\n\n' +
+        'We look forward to having you on the team.\n\n' +
+        'Yours sincerely,\n' +
+        ph(sender, 'Sender Name') + '\n' +
+        '<span style="font-size:12.5px;color:var(--muted)">' + (title || '<span class="ph">[Title]</span>') + '</span>\n' +
+        '<span style="font-family:\'Montserrat\',sans-serif;font-weight:800;font-size:12px;letter-spacing:0.02em;color:var(--text)">Mexuri</span>';
+
+      document.getElementById('prev-body').innerHTML = body;
+    }
+
+    function sendEmail() {
+      const name = v('f-name');
+      const role = v('f-role');
+      const salary = getSalary();
+      const date = v('f-date');
+      const sender = v('f-sender');
+      const title = v('f-stitle');
+      const email = v('f-email');
+      const subj = v('f-subject') || 'Joining Letter — Mexuri';
+      const dateStr = fmtDate(date) || '[Start Date]';
+
+      const subject = encodeURIComponent(subj);
+      const body = encodeURIComponent(
+        `Dear ${name || '[Full Name]'},
+
+We are pleased to offer you a position at Mexuri as ${role || '[Role]'}.
+
+After careful consideration, we are confident that your skills and experience make you an excellent fit for our team. This letter serves as a formal confirmation of your appointment.
+
+Role:       ${role || '[Role]'}
+Salary:     ${salary || '[Salary]'}
+Start Date: ${dateStr}
+
+Please confirm your acceptance by responding to this email. Should you have any questions, do not hesitate to reach out.
+
+We look forward to having you on the team.
+
+Yours sincerely,
+${sender || '[Sender Name]'}
+${title || '[Title]'}
+Mexuri`);
+
+      window.location.href = 'mailto:' + (email || '') + '?subject=' + subject + '&body=' + body;
+    }
+
+    render();
+  </script>
+</body>
+
+</html>
